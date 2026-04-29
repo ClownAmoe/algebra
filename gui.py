@@ -2,6 +2,8 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 from matrix import Matrix
 from linear import LinearSystem
+# ── Нова лаба ──────────────────────────────────────────────────────────────────
+from lab4_window import Lab4Window
 
 
 class EditableMatrixTable:
@@ -266,33 +268,6 @@ class GaussWindow:
         self.table_A.set_matrix(A)
         self.table_b.set_matrix(b)
         self._log("🔄 Random system generated.")
-
-    def _load_test1(self):
-        A = Matrix(data=[[2.0,  1.0, -1.0],
-                         [-3.0, -1.0,  2.0],
-                         [-2.0,  1.0,  2.0]])
-        b = Matrix(data=[[8.0], [-11.0], [-3.0]])
-        self.n = 3
-        self.n_entry.delete(0, tk.END)
-        self.n_entry.insert(0, "3")
-        self.table_A.set_matrix(A)
-        self.table_b.set_matrix(b)
-        self._log("📋 Test 1 loaded: well-conditioned 3×3 system.")
-        self._log("   Expected unique solution:  x₁=2,  x₂=3,  x₃=−1")
-
-    def _load_test2(self):
-        n = 4
-        data = [[1.0 / (i + j + 1) for j in range(n)] for i in range(n)]
-        A = Matrix(data=data)
-        b = Matrix(data=[[sum(data[i])] for i in range(n)])
-        self.n = n
-        self.n_entry.delete(0, tk.END)
-        self.n_entry.insert(0, "4")
-        self.table_A.set_matrix(A)
-        self.table_b.set_matrix(b)
-        self._log("📋 Test 2 loaded: ill-conditioned 4×4 Hilbert matrix.")
-        self._log("   b = row sums  →  theoretical solution: x = [1,1,1,1]")
-        self._log("   (Condition number is very large — numerical errors expected!)")
 
     def _load_from_file(self):
         filename = filedialog.askopenfilename(
@@ -935,6 +910,11 @@ class MatrixApp:
                   command=self.open_seidel_window).pack(side=tk.LEFT, padx=5, pady=5)
         ttk.Button(top_frame, text="Banded Gaussian",
                   command=self.open_banded_window).pack(side=tk.LEFT, padx=5, pady=5)
+
+        # ── Кнопка Лабораторна 4 ────────────────────────────────────────
+        ttk.Separator(top_frame, orient=tk.VERTICAL).pack(side=tk.LEFT, fill=tk.Y, padx=10)
+        ttk.Button(top_frame, text="◈ Лаб. 4 (Графи & RCM)",
+                   command=self.open_lab4_window).pack(side=tk.LEFT, padx=5, pady=5)
         
         top_frame.update_idletasks()
         header_canvas.configure(scrollregion=header_canvas.bbox("all"))
@@ -1147,7 +1127,6 @@ class MatrixApp:
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to save file: {e}")
     
-    
     def save_matrix_result(self):
         self.result_matrix = self.table_result.get_matrix()
         if self.result_matrix is None:
@@ -1228,7 +1207,6 @@ class MatrixApp:
         self.matrix_A = self.table_a.get_matrix()
         if self.matrix_A is None:
             return
-        
         norm = self.matrix_A.frobenius_norm()
         self.show_info(f"✓ Frobenius Norm A = {norm:.6f}")
         messagebox.showinfo("Norm", f"Frobenius Norm A = {norm:.6f}")
@@ -1237,7 +1215,6 @@ class MatrixApp:
         self.matrix_B = self.table_b.get_matrix()
         if self.matrix_B is None:
             return
-        
         norm = self.matrix_B.frobenius_norm()
         self.show_info(f"✓ Frobenius Norm B = {norm:.6f}")
         messagebox.showinfo("Norm", f"Frobenius Norm B = {norm:.6f}")
@@ -1246,7 +1223,6 @@ class MatrixApp:
         self.matrix_A = self.table_a.get_matrix()
         if self.matrix_A is None:
             return
-        
         norm = self.matrix_A.max_norm()
         self.show_info(f"✓ Max Norm A = {norm:.6f}")
         messagebox.showinfo("Norm", f"Max Norm A = {norm:.6f}")
@@ -1255,7 +1231,6 @@ class MatrixApp:
         self.matrix_B = self.table_b.get_matrix()
         if self.matrix_B is None:
             return
-        
         norm = self.matrix_B.max_norm()
         self.show_info(f"✓ Max Norm B = {norm:.6f}")
         messagebox.showinfo("Norm", f"Max Norm B = {norm:.6f}")
@@ -1272,6 +1247,9 @@ class MatrixApp:
 
     def open_banded_window(self):
         BandedWindow(self.root)
+
+    def open_lab4_window(self):
+        Lab4Window(self.root)
 
 
 if __name__ == "__main__":
